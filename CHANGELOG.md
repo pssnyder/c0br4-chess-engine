@@ -1,5 +1,37 @@
 # Changelog
 
+## [4.0.2-dev] - 2026-11-26
+
+### Changed
+- Bound quiescence to four plies like the v18.3 reference; search quiet checks,
+  en passant and promotions, and all legal evasions when checked.
+- Recognize checkmate and stalemate at the quiescence horizon.
+
+### Rationale
+- Unbounded capture search misses checks and check evasions; the reference also
+  evaluates terminal positions and permits stand-pat in check. These deliberate
+  deviations address correctness while retaining its finite search depth.
+
+### Testing
+- Release build, quiescence tests and perft/deadline regression passed.
+- Search parity, mate-distance scoring and game-strength validation remain open.
+
+## [4.0.1-dev] - 2026-11-22
+
+### Fixed
+- Honor fixed UCI movetime as a search budget, including when depth is supplied;
+  bypass material scaling and remove the 100ms minimum. Reserve up to 50ms,
+  with a minimum 1ms search budget.
+
+### Rationale
+- A budget larger than the requested movetime can cause time forfeits and
+  makes fixed-time comparisons unreliable.
+
+### Testing
+- Release build and perft/deadline regression passed. Search setup, book lookup,
+  and a single evaluation or move generation can still exceed tiny deadlines.
+  Quiescence and full time-control parity remain pending.
+
 ## Development update - 2026-11-07
 
 - Replaced the perft placeholder with recursive legal move counting and

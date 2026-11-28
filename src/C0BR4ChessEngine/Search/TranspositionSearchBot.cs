@@ -214,7 +214,7 @@ namespace C0BR4ChessEngine.Search
             // Base case: enter quiescence search
             if (depth == 0)
             {
-                int qScore = Quiescence(board, alpha, beta);
+                int qScore = Quiescence(board, alpha, beta, 4);
                 transpositionTable.StoreEntry(board, 0, qScore, Move.NullMove, alpha, beta);
                 return (qScore, new List<Move>());
             }
@@ -312,7 +312,7 @@ namespace C0BR4ChessEngine.Search
             // Base case: enter quiescence search
             if (depth == 0)
             {
-                int qScore = Quiescence(board, alpha, beta);
+                int qScore = Quiescence(board, alpha, beta, 4);
                 // Store quiescence result in TT with depth 0
                 transpositionTable.StoreEntry(board, 0, qScore, Move.NullMove, alpha, beta);
                 return qScore;
@@ -396,36 +396,38 @@ namespace C0BR4ChessEngine.Search
         /// <summary>
         /// Quiescence search - search only captures and checks until position is "quiet"
         /// </summary>
-        private int Quiescence(Board board, int alpha, int beta)
+        private int Quiescence(Board board, int alpha, int beta, int depth)
         {
             CheckDeadline();
             quiescenceNodes++;
+            bool inCheck = board.IsInCheck();
+            var moves = board.GetLegalMoves();
+            if (moves.Length == 0)
+                return inCheck ? -30000 : 0;
 
-            // Stand-pat evaluation
-            int standPat = evaluator.Evaluate(board);
-            
-            if (standPat >= beta)
-                return beta;
-            
-            if (standPat > alpha)
-                alpha = standPat;
+            if (depth <= 0)
+                return evaluator.Evaluate(board);
 
-            // Generate and search tactical moves
-            var tacticalMoves = GetTacticalMoves(board);
-            
-            if (tacticalMoves.Length == 0)
-                return standPat;
+            if (!inCheck)
+            {
+                int standPat = evaluator.Evaluate(board);
+                if (standPat >= beta)
+                    return beta;
+                if (standPat > alpha)
+                    alpha = standPat;
 
-            // Order tactical moves
-            tacticalMoves = MoveOrdering.OrderMoves(board, tacticalMoves);
+                moves = GetTacticalMoves(board, moves);
+            }
 
-            foreach (var move in tacticalMoves)
+            moves = MoveOrdering.OrderMoves(board, moves);
+
+            foreach (var move in moves)
             {
                 board.MakeMove(move);
                 int score;
                 try
                 {
-                    score = -Quiescence(board, -beta, -alpha);
+                    score = -Quiescence(board, -beta, -alpha, depth - 1);
                 }
                 finally
                 {
@@ -445,26 +447,31 @@ namespace C0BR4ChessEngine.Search
         /// <summary>
         /// Get only tactical moves for quiescence search
         /// </summary>
-        private Move[] GetTacticalMoves(Board board)
+        private Move[] GetTacticalMoves(Board board, Move[] allMoves)
         {
-            var allMoves = board.GetLegalMoves();
             var tacticalMoves = new List<Move>();
 
             foreach (var move in allMoves)
             {
-                // Include captures
-                var targetPiece = board.GetPiece(move.TargetSquare);
-                if (targetPiece.PieceType != PieceType.None)
+                if (move.IsCapture || move.IsEnPassant || move.IsPromotion)
                 {
                     tacticalMoves.Add(move);
                     continue;
                 }
-
-                // Include promotions
-                if (move.PromotionPieceType != PieceType.None)
+                CheckDeadline();
+                board.MakeMove(move);
+                bool givesCheck;
+                try
+                {
+                    givesCheck = board.IsInCheck();
+                }
+                finally
+                {
+                    board.UnmakeMove();
+                }
+                if (givesCheck)
                 {
                     tacticalMoves.Add(move);
-                    continue;
                 }
             }
 

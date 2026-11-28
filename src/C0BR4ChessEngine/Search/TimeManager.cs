@@ -31,7 +31,7 @@ namespace C0BR4ChessEngine.Search
             // Fixed time per move has highest priority
             if (timeControl.MoveTime > 0)
             {
-                return Math.Max(100, timeControl.MoveTime - 50); // Reserve 50ms for overhead
+                return Math.Max(1, timeControl.MoveTime - 50);
             }
 
             // Fixed depth or infinite search - use generous time

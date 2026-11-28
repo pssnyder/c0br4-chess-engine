@@ -18,7 +18,7 @@ namespace C0BR4ChessEngine.UCI
         private Board board = new();
         private IChessBot bot = new TranspositionSearchBot(); // v0.6: Alpha-beta with move ordering, quiescence, and transposition table
         private bool isRunning = true;
-        private const string EngineVersion = "v4.0.0-dev";
+        private const string EngineVersion = "v4.0.2-dev";
 
         public UCIEngine()
         {
@@ -183,7 +183,11 @@ namespace C0BR4ChessEngine.UCI
             // Determine time allocation
             int timeAllocation;
             
-            if (timeControl.Depth > 0)
+            if (timeControl.MoveTime > 0)
+            {
+                timeAllocation = TimeManager.CalculateTimeAllocation(timeControl, board.IsWhiteToMove, gamePhase);
+            }
+            else if (timeControl.Depth > 0)
             {
                 // Fixed depth search - use generous time limit
                 timeAllocation = 30000; // 30 seconds
@@ -200,8 +204,11 @@ namespace C0BR4ChessEngine.UCI
             }
             
             // Apply material balance time multiplier
-            double materialMultiplier = GamePhase.GetMaterialTimeMultiplier(board);
-            timeAllocation = (int)(timeAllocation * materialMultiplier);
+            if (timeControl.MoveTime <= 0)
+            {
+                double materialMultiplier = GamePhase.GetMaterialTimeMultiplier(board);
+                timeAllocation = (int)(timeAllocation * materialMultiplier);
+            }
             
             // Output time management info for debugging
             Console.WriteLine($"info string Game phase: {GamePhase.GetPhaseName(board)} ({gamePhase:F2})");

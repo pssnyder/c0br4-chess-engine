@@ -1,6 +1,35 @@
 {
   "deployment_history": [
     {
+      "version": "4.0.2-dev",
+      "date": "2026-11-26",
+      "status": "development",
+      "deployed": false,
+      "testing": {
+        "release_build_passed": true,
+        "quiescence_regression_passed": true,
+        "perft_deadline_regression_passed": true,
+        "full_regression_passed": false,
+        "search_parity_tested": false,
+        "performance_matches_played": 0
+      },
+      "notes": "Bounded tactical quiescence and horizon terminal handling; no production deployment."
+    },
+    {
+      "version": "4.0.1-dev",
+      "date": "2026-11-22",
+      "status": "development",
+      "deployed": false,
+      "testing": {
+        "release_build_passed": true,
+        "perft_deadline_regression_passed": true,
+        "full_regression_passed": false,
+        "search_parity_tested": false,
+        "performance_matches_played": 0
+      },
+      "notes": "Fixed movetime search allocation; no production deployment."
+    },
+    {
       "version": "4.0.0-dev",
       "date": "2026-11-06",
       "status": "development",

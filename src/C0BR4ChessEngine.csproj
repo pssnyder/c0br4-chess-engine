@@ -7,9 +7,9 @@
     <Nullable>enable</Nullable>
     <AssemblyName>C0BR4_v4.0</AssemblyName>
     <RootNamespace>C0BR4ChessEngine</RootNamespace>
-    <AssemblyVersion>4.0.0.0</AssemblyVersion>
-    <FileVersion>4.0.0.0</FileVersion>
-    <Version>4.0.0-dev</Version>
+    <AssemblyVersion>4.0.2.0</AssemblyVersion>
+    <FileVersion>4.0.2.0</FileVersion>
+    <Version>4.0.2-dev</Version>
     <Authors>C0BR4 Chess Engine Project</Authors>
     <Description>C0BR4 v4 development candidate - V7P3R v18.3 evaluation alignment; search parity pending</Description>
     <Copyright>2025</Copyright>
